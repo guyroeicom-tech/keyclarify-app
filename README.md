@@ -1,6 +1,6 @@
 # KeyClarify
 
-![KeyClarify: הקלדת בשפה הלא נכונה? זה נגמר. akuo הופך לשלום בלחיצה כפולה על Shift](docs/keyclarify.png)
+[![KeyClarify: הקלדת בשפה הלא נכונה? זה נגמר. akuo הופך לשלום בלחיצה כפולה על Shift. לחיצה פותחת את האתר](docs/keyclarify.png)](https://guyroeicom-tech.github.io/keyclarify/)
 
 אומר לך באיזו שפה המקלדת כבר בתו הראשון, ומתקן גיבריש (akuo ← שלום) בלחיצה כפולה על Shift.
 ל-Windows ול-Mac, בחינם לכולם, בלי חיבור לאינטרנט. מה שמקלידים לא נשמר ולא נשלח לשום מקום (ראו [PRIVACY.md](PRIVACY.md)).
