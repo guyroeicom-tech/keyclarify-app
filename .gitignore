@@ -19,3 +19,4 @@ __pycache__/
 
 # Windows build
 build_out/
+nuitka-crash-report.xml
