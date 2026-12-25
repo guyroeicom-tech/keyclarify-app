@@ -1,9 +1,16 @@
 # KeyClarify
 
+![KeyClarify: הקלדת בשפה הלא נכונה? זה נגמר. akuo הופך לשלום בלחיצה כפולה על Shift](docs/keyclarify.png)
+
 אומר לך באיזו שפה המקלדת כבר בתו הראשון, ומתקן גיבריש (akuo ← שלום) בלחיצה כפולה על Shift.
 ל-Windows ול-Mac, בחינם לכולם, בלי חיבור לאינטרנט. מה שמקלידים לא נשמר ולא נשלח לשום מקום (ראו [PRIVACY.md](PRIVACY.md)).
 
 **הורדה:** https://guyroeicom-tech.github.io/keyclarify/
+
+## התראה חזותית
+בהחלפת שפה קופץ ליד השעון אייקון גדול בצבע השפה, גם בשביל חרשים וכבדי שמיעה (צילום מסך מ-Mac):
+
+![אייקון ירוק גדול עם הכיתוב עב ו"עברית" בפינה העליונה של מסך Mac](docs/visual-alert-mac.png)
 
 ## הרצה מהקוד
 - Windows: `pip install pystray pillow pywin32` ואז `pythonw keyclarify.py`. בנייה: `bash windows/build_windows.sh`
