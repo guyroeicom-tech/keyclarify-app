@@ -6,9 +6,22 @@
 **הורדה:** https://guyroeicom-tech.github.io/keyclarify/
 
 ## הרצה מהקוד
-- Windows: `pip install pystray pillow pywin32` ואז `pythonw keyclarify.py`
+- Windows: `pip install pystray pillow pywin32` ואז `pythonw keyclarify.py`. בנייה: `bash windows/build_windows.sh`
 - Mac: `bash mac/build_mac.sh`
 - בדיקה (Windows): `python test_windows.py`
 
 ## רישיון
 קוד פתוח, ברישיון [MIT](LICENSE).
+
+## Code signing policy
+הקבצים להורדה נבנים אוטומטית ב-GitHub Actions מהקוד שב-repo הזה (`windows/build_windows.sh`, `mac/build_mac.sh`).
+אנחנו מבקשים חתימה דיגיטלית חינמית ל-Windows מ-[SignPath Foundation](https://signpath.org/). עד שתאושר, הקבצים לא חתומים.
+
+| תפקיד | מי |
+|---|---|
+| כותבים ובודקים (Committers and reviewers) | [guyroeicom-tech](https://github.com/guyroeicom-tech) |
+| מאשרים (Approvers) | [guyroeicom-tech](https://github.com/guyroeicom-tech) |
+
+**פרטיות:** התוכנה לא מעבירה שום מידע למערכות אחרות ברשת, אלא אם המשתמש או מי שמתקין או מפעיל אותה ביקשו זאת במפורש. ראו [PRIVACY.md](PRIVACY.md).
+
+*This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.*
