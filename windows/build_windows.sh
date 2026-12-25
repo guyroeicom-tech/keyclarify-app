@@ -15,7 +15,7 @@ python -m nuitka --onefile --assume-yes-for-downloads --windows-console-mode=dis
   --windows-icon-from-ico=icon.ico --include-module=pystray._win32 \
   --product-name=KeyClarify --company-name=KeyClarify --file-description=KeyClarify \
   --product-version="$VERSION" --file-version="$VERSION" \
-  --copyright="© 2026 KeyClarify. MIT License." \
+  --copyright="Copyright 2026 KeyClarify. MIT License." \
   --output-dir=build_out --output-filename=KeyClarify.exe keyclarify.py
 
 python -c "import zipfile; z = zipfile.ZipFile('KeyClarify_beta.zip', 'w', zipfile.ZIP_DEFLATED); z.write('build_out/KeyClarify.exe', 'KeyClarify.exe'); z.close()"
