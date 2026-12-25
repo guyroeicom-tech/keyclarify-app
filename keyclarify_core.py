@@ -8,7 +8,7 @@ import zlib
 
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 
 # ---------- הגדרות התנהגות ----------
 ANNOUNCE_IDLE_SECONDS = 60.0     # אחרי כמה שניות בלי הקלדה התו הבא שוב מודיע על השפה (תזכורת)

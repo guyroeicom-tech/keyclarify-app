@@ -217,12 +217,31 @@ def clipboard_text():
     return None
 
 
-def set_clipboard_text(text):
+def clipboard_snapshot():
+    """שומר את מה שבלוח: טקסט, וגם העיצוב שלו (HTML/RTF, למשל מ-Word או מדפדפן)"""
+    formats = (win32clipboard.CF_UNICODETEXT, win32clipboard.RegisterClipboardFormat("HTML Format"),
+               win32clipboard.RegisterClipboardFormat("Rich Text Format"))
+    for _ in range(10):
+        try:
+            win32clipboard.OpenClipboard()
+            try:
+                return {f: win32clipboard.GetClipboardData(f) for f in formats
+                        if win32clipboard.IsClipboardFormatAvailable(f)}
+            finally:
+                win32clipboard.CloseClipboard()
+        except Exception:
+            time.sleep(0.02)
+    return None
+
+
+def clipboard_restore(snapshot):
+    """מחזיר את הלוח למה שהיה. לוח שהיה ריק נשאר ריק"""
     try:
         win32clipboard.OpenClipboard()
         try:
             win32clipboard.EmptyClipboard()
-            win32clipboard.SetClipboardText(text, win32clipboard.CF_UNICODETEXT)
+            for f, data in snapshot.items():
+                win32clipboard.SetClipboardData(f, data)
         finally:
             win32clipboard.CloseClipboard()
     except Exception:
@@ -254,7 +273,9 @@ def copy_selection():
         return None  # בטרמינל Ctrl+C עוצר את התוכנה שרצה בו - לא שולחים
     if clipboard_has_other_data():
         return None  # בלוח יש תמונה/קובץ שאי אפשר לשחזר - לא מוחקים אותו
-    old = clipboard_text()
+    old = clipboard_snapshot()
+    if old is None:
+        return None  # הלוח נעול בידי תוכנה אחרת - לא נוגעים בו
     seq = user32.GetClipboardSequenceNumber()
     send([key_event(VK_CONTROL), key_event(0x43), key_event(0x43, flags=KEYEVENTF_KEYUP),
           key_event(VK_CONTROL, flags=KEYEVENTF_KEYUP)])
@@ -265,8 +286,7 @@ def copy_selection():
     else:
         return None
     text = clipboard_text()
-    if old is not None:
-        set_clipboard_text(old)
+    clipboard_restore(old)
     if text and text.endswith("\n"):
         return None  # עורכי קוד מעתיקים שורה שלמה כשלא סומן כלום - לא ממירים את זה
     return text
@@ -705,11 +725,29 @@ def hooks_thread():
 
 def hooks_loop():
     # ה-hooks חייבים לולאת הודעות באותו thread שהתקין אותם
+    hooks = list(install_hooks())
+    try:
+        _message_loop(hooks)
+    finally:  # אחרי תקלה מסירים את ההאזנה, כדי שבהפעלה מחדש לא יהיו שתיים (כל תו היה נספר פעמיים)
+        for h in hooks:
+            if h:
+                user32.UnhookWindowsHookEx(h)
+
+
+def _message_loop(hooks):
     global badge_hwnd
-    hooks = install_hooks()
-    badge_hwnd = create_badge_window()
-    user32.SetTimer(None, 0, 60_000, None)
+    if not badge_hwnd:
+        badge_hwnd = create_badge_window()
+    minute_timer = user32.SetTimer(None, 0, 60_000, None)
     poll_timer = user32.SetTimer(None, 0, POLL_MS, None)
+    try:
+        _pump(hooks, poll_timer)
+    finally:  # טיימרים שנשארים מהפעלה קודמת היו מתקינים את ההאזנה מחדש כל רבע שנייה
+        user32.KillTimer(None, minute_timer)
+        user32.KillTimer(None, poll_timer)
+
+
+def _pump(hooks, poll_timer):
     msg = wintypes.MSG()
     while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
         if msg.message == WM_TIMER and badge_hwnd and msg.hWnd == badge_hwnd:
@@ -727,7 +765,7 @@ def hooks_loop():
             for h in hooks:
                 if h:
                     user32.UnhookWindowsHookEx(h)
-            hooks = install_hooks()
+            hooks[:] = install_hooks()
             if time.monotonic() - last_key_time > FORGET_SECONDS:
                 with lock:
                     reset_typed()

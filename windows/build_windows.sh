@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-python -m pip install --quiet --upgrade pip
-python -m pip install --quiet pystray pillow pywin32 nuitka
+# גרסאות קבועות (windows/requirements.txt): עדכון של ספרייה לא נכנס לתוכנה בלי שבדקנו אותו
+python -m pip install --quiet -r windows/requirements.txt
 
 python test_windows.py
 

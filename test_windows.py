@@ -46,3 +46,21 @@ assert os.listdir(new) == ["settings.json"], f"settings kept, old log dropped: {
 assert core._read_json(os.path.join(new, "settings.json")) == {"mode": "sound"}, "old license data deleted"
 assert not core.migrate_old_data(new), "runs only once"
 print("PASS migration")
+
+# הלוח חוזר בדיוק למה שהיה: טקסט עם עיצוב נשאר עם עיצוב, לוח ריק נשאר ריק
+import win32clipboard as cb
+
+saved = t.clipboard_snapshot()  # לא לפגוע בלוח של מי שמריץ את הבדיקה
+html = cb.RegisterClipboardFormat("HTML Format")
+t.clipboard_restore({cb.CF_UNICODETEXT: "שלום", html: b"Version:0.9\r\n<b>x</b>"})
+t.clipboard_restore(t.clipboard_snapshot())
+assert t.clipboard_text() == "שלום", "text kept"
+cb.OpenClipboard()
+try:
+    assert cb.IsClipboardFormatAvailable(html), "formatting kept"
+finally:
+    cb.CloseClipboard()
+t.clipboard_restore({})
+assert t.clipboard_text() is None, "empty clipboard stays empty"
+t.clipboard_restore(saved or {})
+print("PASS clipboard")

@@ -64,5 +64,27 @@ subprocess.run(["screencapture", "-x", "badge_screen.png"])
 NSRunLoop.currentRunLoop().runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(core.BADGE_SECONDS + 0.5))
 check("badge hides by itself", not m._panel.isVisible())
 
+# הלוח חוזר למה שהיה אחרי תיקון טקסט מסומן: כולל עיצוב, ולוח ריק נשאר ריק
+pb = m.NSPasteboard.generalPasteboard()
+html = m.NSData.dataWithBytes_length_(b"<b>x</b>", 8)
+
+
+def fake_copy(*args, **kwargs):  # במקום Cmd+C אמיתי (שדורש הרשאות): "הטקסט המסומן" נכנס ללוח
+    pb.clearContents()
+    pb.setString_forType_("akuo", m.NSPasteboardTypeString)
+
+
+m.press = fake_copy
+pb.clearContents()
+pb.setString_forType_("old", m.NSPasteboardTypeString)
+pb.setData_forType_(html, m.NSPasteboardTypeHTML)
+got = m.copy_selection()
+check("selection copied", got == "akuo", repr(got))
+check("clipboard text restored", pb.stringForType_(m.NSPasteboardTypeString) == "old")
+check("clipboard formatting restored", pb.dataForType_(m.NSPasteboardTypeHTML) is not None)
+pb.clearContents()
+m.copy_selection()
+check("empty clipboard stays empty", not list(pb.types() or []), list(pb.types() or []))
+
 print("\nALL PASSED" if ok else "\nSOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

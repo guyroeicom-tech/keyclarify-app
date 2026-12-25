@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 
 python3 -m venv .venv-mac
 source .venv-mac/bin/activate
-pip install --quiet --upgrade pip
-pip install --quiet pyobjc-framework-Quartz pyobjc-framework-Cocoa pystray pillow pyinstaller
+# גרסאות קבועות (mac/requirements.txt): עדכון של ספרייה לא נכנס לתוכנה בלי שבדקנו אותו
+pip install --quiet -r mac/requirements.txt
 
 python mac/smoke_test.py
 

@@ -2,7 +2,7 @@
 # © 2026 KeyClarify. MIT License (see LICENSE).
 #
 # פרטיות: שום הקשה לא נשמרת לדיסק ושום מידע לא יוצא מהמחשב. התוכנה לא מתחברת לאינטרנט.
-# דורש: pip install pyobjc-framework-Quartz pyobjc-framework-Cocoa pystray pillow cryptography
+# דורש: pip install pyobjc-framework-Quartz pyobjc-framework-Cocoa pystray pillow
 # הרשאות (הגדרות המערכת > פרטיות ואבטחה): "ניטור קלט" (להאזנה למקלדת) ו"נגישות" (לתיקון הטקסט).
 #
 # תיקון גיבריש: לחיצה כפולה מהירה על Shift - בדיוק כמו בגרסת Windows.
@@ -23,7 +23,8 @@ import objc
 import pystray
 import Quartz
 from AppKit import (NSAlert, NSApplication, NSColor, NSImage, NSImageView, NSLocale, NSPanel, NSPasteboard,
-                    NSPasteboardTypeString, NSScreen, NSSound, NSWorkspace)
+                    NSPasteboardTypeHTML, NSPasteboardTypeRTF, NSPasteboardTypeString, NSScreen, NSSound,
+                    NSWorkspace)
 from Foundation import NSData, NSDictionary, NSMakeRect
 from PyObjCTools import AppHelper
 
@@ -257,7 +258,10 @@ def copy_selection():
     types = list(pb.types() or [])
     if types and NSPasteboardTypeString not in types:
         return None  # בלוח יש תמונה/קובץ - לא מוחקים אותו
-    old, count = pb.stringForType_(NSPasteboardTypeString), pb.changeCount()
+    # שומרים גם את העיצוב (HTML/RTF), כדי שהלוח יחזור בדיוק למה שהיה
+    old = {t: pb.dataForType_(t) for t in (NSPasteboardTypeString, NSPasteboardTypeHTML, NSPasteboardTypeRTF)
+           if t in types}
+    count = pb.changeCount()
     press(KC_C, flags=Quartz.kCGEventFlagMaskCommand)
     for _ in range(25):
         time.sleep(0.02)
@@ -266,9 +270,10 @@ def copy_selection():
     else:
         return None
     text = pb.stringForType_(NSPasteboardTypeString)
-    if old is not None:
-        pb.clearContents()
-        pb.setString_forType_(old, NSPasteboardTypeString)
+    pb.clearContents()  # לוח שהיה ריק נשאר ריק
+    for t, data in old.items():
+        if data is not None:
+            pb.setData_forType_(data, t)
     if text and str(text).endswith("\n"):
         return None  # עורכי קוד מעתיקים שורה שלמה כשלא סומן כלום
     return str(text) if text else None
@@ -729,7 +734,7 @@ def main():
     if already_running():
         return
     # העדפות שגרסאות ישנות שמרו תחת המזהה הקודם - כבר לא בשימוש
-    subprocess.run(["defaults", "delete", f"com.{OLD_DIR_NAME.lower()}.app"], capture_output=True)
+    subprocess.run(["/usr/bin/defaults", "delete", f"com.{OLD_DIR_NAME.lower()}.app"], capture_output=True)
     install_crash_logging()  # שגיאות נרשמות ביומן במקום להיעלם בשקט
     settings = load_settings()
     mode, fix_enabled = settings.get("mode", "speech"), settings.get("fix", True)
