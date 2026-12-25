@@ -1,0 +1,214 @@
+# typesaver_core.py - הקוד המשותף ל-KeyClarify ב-Windows וב-Mac.
+# © 2026 KeyClarify. MIT License (see LICENSE).
+# כל שינוי כאן (צלילים, אייקון, הגדרות) חל על שתי הגרסאות.
+import json
+import os
+import sys
+import zlib
+
+from PIL import Image, ImageDraw, ImageFont
+
+VERSION = "1.5.0"
+
+# ---------- הגדרות התנהגות ----------
+ANNOUNCE_IDLE_SECONDS = 60.0     # אחרי כמה שניות בלי הקלדה התו הבא שוב מודיע על השפה (תזכורת)
+TYPING_PAUSE_SECONDS = 10.0      # תיקון גיבריש מתקן רק את מה שהוקלד מאז הפסקה כזו (כדי לא למחוק פסקה שלמה)
+# בהחלפת שפה (קיצור מקלדת) ההתראה נשמעת מיד, בלי לחכות להקלדה
+WINDOW_SETTLE_SECONDS = 1.5      # אחרי מעבר חלון/פתיחת תוכנה: החלפת שפה בזמן הזה שקטה (החלון החדש רק מקבל את השפה שלו)
+DOUBLE_SHIFT_SECONDS = 0.4       # כמה מהר צריך ללחוץ פעמיים על Shift לתיקון גיבריש
+FORGET_SECONDS = 60              # פרטיות: הקשות ישנות נמחקות מהזיכרון אחרי דקה
+# צלילים: רשימה של (תדר Hz, משך ms) לפי קוד שפה (ISO). תדר 0 = שקט.
+# אנגלית: 2 צפצופים. כל שפה אחרת: צפצוף אחד (עברית נמוך, לשאר השפות גובה משלהן).
+TONES = {
+    "he": [(350, 150)],                          # עברית: צפצוף אחד נמוך
+    "en": [(1000, 90), (0, 90), (1000, 90)],     # אנגלית: שני צפצופים
+}
+# אם רוצים שהקול יגיד מילה אחרת לשפה מסוימת (ברירת מחדל: שם השפה בשפה עצמה)
+SPOKEN_NAMES = {}                # לדוגמה: {"en": "אנגלית"}
+
+def data_dir():
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA") or os.path.expanduser("~")
+    elif sys.platform == "darwin":
+        base = os.path.expanduser("~/Library/Application Support")
+    else:
+        base = os.path.expanduser("~/.config")
+    return os.path.join(base, "TypeSaver")  # שם ישן בכוונה: כך משתמשים קיימים שומרים את ההגדרות
+
+
+FREE_TEXT = "חינם לכולם ♥"
+
+DATA_DIR = data_dir()
+SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
+VOICES_DIR = os.path.join(DATA_DIR, "voices")
+
+
+BACKUP_FILE = os.path.join(DATA_DIR, "settings.backup.json")
+LOG_FILE = os.path.join(DATA_DIR, "typesaver.log")
+
+
+def log(message):
+    """יומן טכני קצר לאבחון תקלות. לעולם לא נכתבות אליו הקשות או טקסט שהוקלד"""
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > 100_000:
+            os.replace(LOG_FILE, LOG_FILE + ".old")
+        import time
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {VERSION}  {message}\n")
+    except OSError:
+        pass
+
+
+def install_crash_logging():
+    """כל שגיאה לא צפויה (בכל thread, וגם בספריית האייקון) נרשמת ביומן במקום להיעלם בשקט"""
+    import logging
+    import threading
+    import traceback
+
+    def log_exc(exc_type, exc, tb):
+        log("ERROR: " + "".join(traceback.format_exception(exc_type, exc, tb))[-2000:])
+    sys.excepthook = log_exc
+    threading.excepthook = lambda a: log_exc(a.exc_type, a.exc_value, a.exc_traceback)
+
+    class _ToLog(logging.Handler):
+        def emit(self, record):
+            log(f"{record.name}: {self.format(record)}")
+    handler = _ToLog(level=logging.WARNING)
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    logging.getLogger().addHandler(handler)
+
+
+def _read_json(path):
+    """קורא קובץ הגדרות. מנסה שוב כמה פעמים, כי בהפעלת המחשב אנטי-וירוס נועל קבצים לרגע"""
+    import time
+    for attempt in range(10):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else None
+        except FileNotFoundError:
+            return None
+        except ValueError:
+            return None          # קובץ פגום
+        except OSError as e:     # נעול זמנית
+            if attempt == 9:
+                log(f"settings read failed: {e}")
+            time.sleep(0.3)
+    return None
+
+
+def load_settings():
+    data = _read_json(SETTINGS_FILE)
+    if data and not os.path.exists(BACKUP_FILE):
+        try:  # יוצרים גיבוי מהקובץ התקין, כדי שההגנה תעבוד כבר מעכשיו
+            with open(BACKUP_FILE, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+        except OSError:
+            pass
+    if data is None:
+        data = _read_json(BACKUP_FILE)  # הקובץ הראשי חסר/פגום/נעול - משתמשים בגיבוי
+        if data is not None:
+            log("settings restored from backup")
+    return data or {}
+
+
+def save_settings(**values):
+    data = load_settings()
+    data.update(values)
+    text = json.dumps(data, ensure_ascii=False)
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        for path in (SETTINGS_FILE, BACKUP_FILE):
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:   # כותבים לקובץ זמני ואז מחליפים -
+                f.write(text)                              # כך הקובץ אף פעם לא נשאר חצי כתוב
+            os.replace(tmp, path)
+    except OSError as e:
+        log(f"settings save failed: {e}")
+
+
+def tone_for(iso):
+    if iso in TONES:
+        return TONES[iso]
+    f = 450 + zlib.crc32((iso or "?").encode()) % 900  # צפצוף אחד, בגובה קבוע ושונה לכל שפה
+    return [(f, 150)]
+
+
+# ---------- התראה חזותית (לחרשים וכבדי שמיעה) ----------
+BADGE_SECONDS = 1.5              # כמה זמן האייקון המוגדל מוצג בהחלפת שפה
+# לכל שפה: (תווית קצרה, צבע). לשפות שלא ברשימה: קוד השפה וצבע אוטומטי.
+LANG_STYLE = {
+    "he": ("עב", (34, 160, 80)),     # ירוק
+    "en": ("EN", (37, 99, 235)),     # כחול
+}
+
+
+def _rtl(text):
+    import unicodedata
+    return any(unicodedata.bidirectional(c) in ("R", "AL") for c in text)
+
+
+def _visual(text):
+    """Pillow בלי ספריית raqm מצייר עברית הפוך - הופכים מראש"""
+    from PIL import features
+    return text[::-1] if _rtl(text) and not features.check("raqm") else text
+
+
+def _font(size):
+    for name in ("arial.ttf", "Arial.ttf", "ArialHB.ttc", "Arial Unicode.ttf",
+                 "/System/Library/Fonts/Supplemental/Arial Unicode.ttf", "/System/Library/Fonts/ArialHB.ttc",
+                 "DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def lang_style(iso):
+    if iso in LANG_STYLE:
+        return LANG_STYLE[iso]
+    import colorsys
+    hue = (zlib.crc32((iso or "?").encode()) % 360) / 360
+    r, g, b = colorsys.hsv_to_rgb(hue, 0.65, 0.75)
+    return (iso or "?").upper()[:2], (int(r * 255), int(g * 255), int(b * 255))
+
+
+def make_lang_icon(iso, on=True):
+    """אייקון לשעון/לשורת התפריטים: עיגול בצבע השפה עם התווית שלה"""
+    label, color = lang_style(iso)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((1, 1, 63, 63), fill=color if on else (130, 130, 130))
+    d.text((32, 34), _visual(label), font=_font(30 if len(label) > 1 else 40), fill="white", anchor="mm")
+    return img
+
+
+def make_badge(iso, name, scale=1):
+    """האייקון המוגדל שקופץ בהחלפת שפה. name = שם השפה לכיתוב התחתון"""
+    label, color = lang_style(iso)
+    s = 132 * scale
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, s - 1, s - 1), radius=28 * scale, fill=color + (240,))
+    d.text((s // 2, int(s * 0.42)), _visual(label), font=_font(56 * scale), fill="white", anchor="mm")
+    d.text((s // 2, int(s * 0.80)), _visual(name or label), font=_font(17 * scale), fill=(255, 255, 255, 230),
+           anchor="mm")
+    return img
+
+
+def make_icon(on):
+    # עיגול ירוק כשפועל, אפור כשכבוי, עם האות K של KeyClarify
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((2, 2, 62, 62), fill=(34, 160, 80) if on else (130, 130, 130))
+    font = None
+    for name in ("arial.ttf", "Arial.ttf", "Helvetica.ttc", "DejaVuSans.ttf"):
+        try:
+            font = ImageFont.truetype(name, 40)
+            break
+        except OSError:
+            pass
+    d.text((32, 33), "K", font=font or ImageFont.load_default(), fill="white", anchor="mm")
+    return img

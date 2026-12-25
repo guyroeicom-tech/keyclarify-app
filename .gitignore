@@ -1,0 +1,18 @@
+# !!! סודי - לעולם לא להעלות !!!
+license_private_key.pem
+*.pem
+keygen.py
+issued_licenses.txt
+
+# קבצים בנויים
+*.exe
+*.zip
+dist/
+build/
+*.build/
+*.dist/
+*.onefile-build/
+.venv*/
+__pycache__/
+*.spec
+

@@ -1,0 +1,26 @@
+name: Build Mac app
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]   # Apple Silicon + Intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: bash mac/build_mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyClarify-mac-${{ matrix.os }}
+          path: |
+            KeyClarify_mac_*.zip
+            badge_screen.png
