@@ -5,7 +5,7 @@
 # בזיכרון נשמרות רק ההקשות מאז ההפסקה האחרונה, כדי שאפשר יהיה לתקן אותן.
 # עובד עם כל שפות המקלדת שמותקנות ב-Windows.
 # Windows בלבד. דורש: pip install pystray pillow pywin32
-# הפעלה בלי חלון: pythonw typesaver.py  -> אייקון ליד השעון (לחיצה = הפעלה/כיבוי, קליק ימני = תפריט)
+# הפעלה בלי חלון: pythonw keyclarify.py  -> אייקון ליד השעון (לחיצה = הפעלה/כיבוי, קליק ימני = תפריט)
 #
 # תיקון גיבריש: לחיצה כפולה מהירה על Shift.
 #   - אם הרגע הקלדת משהו: הטקסט שהקלדת מאז ההפסקה האחרונה מומר לשפה הבאה, והמקלדת עוברת אליה.
@@ -23,10 +23,11 @@ import win32clipboard
 import win32com.client
 
 # הקוד המשותף ל-Windows ול-Mac: צלילים, אייקון, הגדרות
-from typesaver_core import (ANNOUNCE_IDLE_SECONDS, BADGE_SECONDS, DATA_DIR, DOUBLE_SHIFT_SECONDS, FORGET_SECONDS,
+from keyclarify_core import (ANNOUNCE_IDLE_SECONDS, BADGE_SECONDS, DATA_DIR, DOUBLE_SHIFT_SECONDS, FORGET_SECONDS,
                             FREE_TEXT, TYPING_PAUSE_SECONDS, SPOKEN_NAMES, VERSION, VOICES_DIR, WINDOW_SETTLE_SECONDS,
                             install_crash_logging, load_settings, log, make_icon, make_lang_icon, tone_for)
-from typesaver_core import save_settings as core_save_settings
+from keyclarify_core import save_settings as core_save_settings
+from keyclarify_core import OLD_DIR_NAME, migrate_old_data
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -636,7 +637,7 @@ def badge_position(size):
 def show_badge(lang):
     """מציג את האייקון המוגדל בפינה מעל השעון, בלי לגנוב את המקלדת"""
     from PIL import Image, ImageChops
-    from typesaver_core import make_badge
+    from keyclarify_core import make_badge
     if not badge_hwnd:
         return
     size = round(132 * screen_scale())
@@ -784,18 +785,24 @@ def toggle_visual(icon, item):
 def already_running():
     # מונע הרצה כפולה: שני עותקים היו משמיעים צליל כפול ומוחקים טקסט פעמיים
     kernel32.CreateMutexW.restype = wintypes.HANDLE
-    main.mutex = kernel32.CreateMutexW(None, False, "Local\\TypeSaver.SingleInstance")  # שם ישן בכוונה: לא לרוץ במקביל לגרסה הישנה
+    main.mutex = kernel32.CreateMutexW(None, False, "Local\\KeyClarify.SingleInstance")
     return ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
 
 
 def main():
     global mode, fix_enabled, visual_enabled, tray_icon
+    migrate_old_data()  # לפני כל כתיבה לתיקייה החדשה
     if already_running():
         return
     install_crash_logging()
     try:
         user32.SetProcessDPIAware()  # אייקון מוגדל חד גם במסכים עם הגדלה
     except Exception:
+        pass
+    try:  # תאריך ההפעלה הראשונה שגרסאות ישנות שמרו ברישום - כבר לא בשימוש
+        import winreg
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, "Software\\" + OLD_DIR_NAME)
+    except OSError:
         pass
     os.makedirs(DATA_DIR, exist_ok=True)
     settings = load_settings()

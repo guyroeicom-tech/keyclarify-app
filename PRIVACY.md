@@ -1,7 +1,7 @@
 # מדיניות פרטיות – KeyClarify
 
 **עדכון אחרון:** 25 בדצמבר 2026
-**גרסת תוכנה:** 1.5.0 (בחינם לכולם)
+**גרסת תוכנה:** 1.5.1 (בחינם לכולם)
 
 ## בקצרה
 **KeyClarify לא אוספת, לא שומרת ולא שולחת את מה שאתה מקליד.** התוכנה לא מתחברת לאינטרנט בכלל, וכל מה שהיא עושה קורה במחשב שלך בלבד.
@@ -20,13 +20,13 @@
 
 | מה | איפה | למה |
 |---|---|---|
-| ההגדרות שלך (צפצוף/דיבור, תיקון גיבריש פועל/כבוי) | `%APPDATA%\TypeSaver\settings.json` | כדי לזכור את הבחירות שלך |
-| יומן טכני קצר (גרסה, הגדרות שנטענו, תקלות) - **בלי הקשות ובלי טקסט** | `%APPDATA%\TypeSaver\typesaver.log` | לאבחון תקלות. נשאר במחשב שלך |
-| הקלטות קוליות של שמות השפות | `%APPDATA%\TypeSaver\voices` | נוצרות במחשב שלך באמצעות הקולות של Windows |
+| ההגדרות שלך (צפצוף/דיבור, תיקון גיבריש פועל/כבוי) | `%APPDATA%\KeyClarify\settings.json` | כדי לזכור את הבחירות שלך |
+| יומן טכני קצר (גרסה, הגדרות שנטענו, תקלות) - **בלי הקשות ובלי טקסט** | `%APPDATA%\KeyClarify\keyclarify.log` | לאבחון תקלות. נשאר במחשב שלך |
+| הקלטות קוליות של שמות השפות | `%APPDATA%\KeyClarify\voices` | נוצרות במחשב שלך באמצעות הקולות של Windows |
 
-התיקייה עדיין נקראת `TypeSaver`, השם הקודם של התוכנה, כדי שמי שכבר התקין ישמור את ההגדרות שלו. ב-Mac: `~/Library/Application Support/TypeSaver`.
+ב-Mac: `~/Library/Application Support/KeyClarify`.
 
-**אם התקנת גרסה קודמת (עד 1.4.3):** ייתכן שנשארו במחשב שלך תאריך ההפעלה הראשונה (גם ברישום `HKEY_CURRENT_USER\Software\TypeSaver`, וב-Mac בהעדפות `com.typesaver.app`), מפתח רישיון אם הפעלת, ואם הצהרת על "רישיון נגישות" רק תאריך ההצהרה, **בלי שום פרט על המוגבלות**. הפרטים האלה נשמרו רק במחשב שלך, מעולם לא נשלחו אלינו, והגרסה החדשה כבר לא משתמשת בהם.
+**אם התקנת גרסה קודמת:** ההגדרות שלך עוברות אוטומטית לתיקייה החדשה, ונתונים ישנים שכבר לא בשימוש נמחקים מהמחשב. הם תמיד נשמרו רק אצלך, ומעולם לא נשלחו אלינו. בהצהרה על רישיון נגישות לא נשמר אף פעם שום פרט על המוגבלות.
 
 ## 4. התוכנה בחינם לכולם
 KeyClarify בחינם לכל אחד: בלי תקופת ניסיון, בלי רישיון, בלי הרשמה ובלי תשלום. לכן אנחנו לא מבקשים ממך שום פרט אישי: לא שם, לא מייל ולא פרטי תשלום.
@@ -35,7 +35,7 @@ KeyClarify בחינם לכל אחד: בלי תקופת ניסיון, בלי רי
 התוכנה עצמה **לא שולחת שום מידע** לאינטרנט, לא מכילה פרסומות, לא מכילה כלי מעקב או סטטיסטיקה (אנליטיקס) ולא בודקת עדכונים. אם נוסיף אי פעם תכונה שמתחברת לאינטרנט, נעדכן את המדיניות הזו לפני כן ונבקש את הסכמתך.
 
 ## 6. מחיקת המידע
-כדי להסיר את כל מה שהתוכנה שמרה: סגור את KeyClarify (קליק ימני על האייקון ← יציאה), מחק את התיקייה `%APPDATA%\TypeSaver`, ואם התקנת גרסה קודמת גם את המפתח `HKEY_CURRENT_USER\Software\TypeSaver` ברישום. ב-Mac: מחק את `~/Library/Application Support/TypeSaver`, ואם התקנת גרסה קודמת הרץ `defaults delete com.typesaver.app`.
+כדי להסיר את כל מה שהתוכנה שמרה: סגור את KeyClarify (קליק ימני על האייקון ← יציאה), מחק את התיקייה `%APPDATA%\KeyClarify`. ב-Mac: מחק את `~/Library/Application Support/KeyClarify`.
 
 ## 7. ילדים
 התוכנה לא אוספת מידע מאף אחד, כולל ילדים.
@@ -51,7 +51,7 @@ KeyClarify בחינם לכל אחד: בלי תקופת ניסיון, בלי רי
 # Privacy Policy – KeyClarify
 
 **Last updated:** December 25, 2026
-**Software version:** 1.5.0 (free for everyone)
+**Software version:** 1.5.1 (free for everyone)
 
 ## In short
 **KeyClarify does not collect, store or send what you type.** The software never connects to the internet. Everything it does happens on your computer only.
@@ -68,13 +68,13 @@ Only when you select text and double-press Shift, KeyClarify copies the selected
 ## 3. What is stored on your computer
 | What | Where | Why |
 |---|---|---|
-| Your settings (beep/speech, gibberish fix on/off) | `%APPDATA%\TypeSaver\settings.json` | To remember your choices |
-| Short technical log (version, loaded settings, errors) - **no keystrokes, no text** | `%APPDATA%\TypeSaver\typesaver.log` | Troubleshooting. Stays on your computer |
-| Spoken language-name recordings | `%APPDATA%\TypeSaver\voices` | Created locally with Windows' built-in voices |
+| Your settings (beep/speech, gibberish fix on/off) | `%APPDATA%\KeyClarify\settings.json` | To remember your choices |
+| Short technical log (version, loaded settings, errors) - **no keystrokes, no text** | `%APPDATA%\KeyClarify\keyclarify.log` | Troubleshooting. Stays on your computer |
+| Spoken language-name recordings | `%APPDATA%\KeyClarify\voices` | Created locally with Windows' built-in voices |
 
-The folder keeps the old name `TypeSaver` so existing users keep their settings. On Mac: `~/Library/Application Support/TypeSaver`.
+On Mac: `~/Library/Application Support/KeyClarify`.
 
-**If you installed an earlier version (up to 1.4.3):** your computer may still hold the first-launch date (also in `HKEY_CURRENT_USER\Software\TypeSaver`, and on Mac in the `com.typesaver.app` preferences), a license key if you activated one, and, if you declared the accessibility license, only the date of that declaration, **with no detail about any disability**. These stayed on your computer only, were never sent to us, and the new version no longer uses them.
+**If you installed an earlier version:** your settings move automatically to the new folder, and old data that is no longer used is deleted from your computer. It always stayed on your computer only and was never sent to us. The accessibility-license declaration never stored any detail about a disability.
 
 ## 4. Free for everyone
 KeyClarify is free for everyone: no trial, no license, no sign-up and no payment. So we ask you for no personal details at all: no name, no email and no payment details.
@@ -83,7 +83,7 @@ KeyClarify is free for everyone: no trial, no license, no sign-up and no payment
 The software itself **sends no data** over the internet. It contains no ads, no tracking or analytics, and does not check for updates. If we ever add an online feature, we will update this policy first and ask for your consent.
 
 ## 6. Deleting your data
-Exit KeyClarify (right-click the tray icon → Exit), then delete the `%APPDATA%\TypeSaver` folder and, if you installed an earlier version, the `HKEY_CURRENT_USER\Software\TypeSaver` registry key. On Mac delete `~/Library/Application Support/TypeSaver` and, after an earlier version, run `defaults delete com.typesaver.app`.
+Exit KeyClarify (right-click the tray icon → Exit), then delete the `%APPDATA%\KeyClarify` folder. On Mac delete `~/Library/Application Support/KeyClarify`.
 
 ## 7. Children
 The software collects no data from anyone, including children.

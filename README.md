@@ -6,7 +6,7 @@
 **הורדה:** https://guyroeicom-tech.github.io/keyclarify/
 
 ## הרצה מהקוד
-- Windows: `pip install pystray pillow pywin32` ואז `pythonw typesaver.py`
+- Windows: `pip install pystray pillow pywin32` ואז `pythonw keyclarify.py`
 - Mac: `bash mac/build_mac.sh`
 - בדיקה (Windows): `python test_windows.py`
 

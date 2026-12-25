@@ -1,6 +1,6 @@
 # בדיקה ל-Windows: פתיחת תיקייה/תוכנה לא מכריזה על השפה, החלפת שפה רגילה כן.
 # הרצה: py test_windows.py
-import typesaver as t
+import keyclarify as t
 
 HE, EN = 0x040D, 0x0409          # מזהי מקלדת (HKL) לדוגמה: עברית, אנגלית
 said = []
@@ -29,3 +29,20 @@ poll(after=5, hkl=HE)         # Alt+Shift באותו חלון, הרבה אחרי
 assert said == [he, he], f"a real language switch is announced: {said}"
 assert not hasattr(t, "refresh_license"), "no license/trial left"
 print("PASS")
+
+# העברת ההגדרות מהשם הקודם של התוכנה לתיקייה החדשה
+import os
+import tempfile
+
+import keyclarify_core as core
+
+root = tempfile.mkdtemp()
+old, new = os.path.join(root, core.OLD_DIR_NAME), os.path.join(root, "KeyClarify")
+os.makedirs(old)
+open(os.path.join(old, core.OLD_DIR_NAME.lower() + ".log"), "w").write("x")
+open(os.path.join(old, "settings.json"), "w").write('{"mode": "sound", "license": "K", "accessibility": "2026-11-15"}')
+assert core.migrate_old_data(new) and not os.path.exists(old), "old folder moved"
+assert os.listdir(new) == ["settings.json"], f"settings kept, old log dropped: {os.listdir(new)}"
+assert core._read_json(os.path.join(new, "settings.json")) == {"mode": "sound"}, "old license data deleted"
+assert not core.migrate_old_data(new), "runs only once"
+print("PASS migration")

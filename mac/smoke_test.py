@@ -4,8 +4,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import typesaver_core as core  # noqa: E402
-import typesaver_mac as m  # noqa: E402
+import keyclarify_core as core  # noqa: E402
+import keyclarify_mac as m  # noqa: E402
 
 ok = True
 

@@ -27,10 +27,11 @@ from AppKit import (NSAlert, NSApplication, NSColor, NSImage, NSImageView, NSLoc
 from Foundation import NSData, NSDictionary, NSMakeRect
 from PyObjCTools import AppHelper
 
-from typesaver_core import (ANNOUNCE_IDLE_SECONDS, BADGE_SECONDS, DATA_DIR, DOUBLE_SHIFT_SECONDS, FORGET_SECONDS,
+from keyclarify_core import (ANNOUNCE_IDLE_SECONDS, BADGE_SECONDS, DATA_DIR, DOUBLE_SHIFT_SECONDS, FORGET_SECONDS,
                             FREE_TEXT, TYPING_PAUSE_SECONDS, SPOKEN_NAMES, VERSION, VOICES_DIR, WINDOW_SETTLE_SECONDS,
                             install_crash_logging, load_settings, log, make_badge, make_icon, make_lang_icon, tone_for)
-from typesaver_core import save_settings as core_save_settings
+from keyclarify_core import save_settings as core_save_settings
+from keyclarify_core import OLD_DIR_NAME, migrate_old_data
 
 # ---------- Carbon / CoreFoundation (זיהוי שפת מקלדת והמרת מקשים) ----------
 carbon = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/Carbon.framework/Carbon")
@@ -724,8 +725,11 @@ def on_start(icon):
 
 def main():
     global mode, fix_enabled, visual_enabled, tray_icon
+    migrate_old_data()  # לפני כל כתיבה לתיקייה החדשה
     if already_running():
         return
+    # העדפות שגרסאות ישנות שמרו תחת המזהה הקודם - כבר לא בשימוש
+    subprocess.run(["defaults", "delete", f"com.{OLD_DIR_NAME.lower()}.app"], capture_output=True)
     install_crash_logging()  # שגיאות נרשמות ביומן במקום להיעלם בשקט
     settings = load_settings()
     mode, fix_enabled = settings.get("mode", "speech"), settings.get("fix", True)
@@ -759,5 +763,5 @@ def main():
 
 if __name__ == "__main__":
     if sys.platform != "darwin":
-        sys.exit("This is the Mac version. On Windows run typesaver.py")
+        sys.exit("This is the Mac version. On Windows run keyclarify.py")
     main()

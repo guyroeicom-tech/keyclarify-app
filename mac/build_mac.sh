@@ -12,15 +12,15 @@ pip install --quiet pyobjc-framework-Quartz pyobjc-framework-Cocoa pystray pillo
 python mac/smoke_test.py
 
 pyinstaller --noconfirm --windowed --name KeyClarify \
-  --osx-bundle-identifier com.typesaver.app \
+  --osx-bundle-identifier com.keyclarify.app \
   --icon mac/icon.png \
   --hidden-import pystray._darwin \
-  typesaver_mac.py
+  keyclarify_mac.py
 
 PLIST=dist/KeyClarify.app/Contents/Info.plist
 # אפליקציה של שורת התפריטים בלבד - בלי אייקון ב-Dock
 /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$PLIST" || /usr/libexec/PlistBuddy -c "Set :LSUIElement true" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(python -c 'import typesaver_core as c; print(c.VERSION)')" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(python -c 'import keyclarify_core as c; print(c.VERSION)')" "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :NSHumanReadableCopyright string '© 2026 KeyClarify. MIT License.'" "$PLIST" || true
 # חתימה מקומית (ad-hoc) - חובה כדי שהאפליקציה תרוץ על מעבדי Apple
 codesign --force --deep --sign - dist/KeyClarify.app

@@ -1,4 +1,4 @@
-# typesaver_core.py - הקוד המשותף ל-KeyClarify ב-Windows וב-Mac.
+# keyclarify_core.py - הקוד המשותף ל-KeyClarify ב-Windows וב-Mac.
 # © 2026 KeyClarify. MIT License (see LICENSE).
 # כל שינוי כאן (צלילים, אייקון, הגדרות) חל על שתי הגרסאות.
 import json
@@ -8,7 +8,7 @@ import zlib
 
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 
 # ---------- הגדרות התנהגות ----------
 ANNOUNCE_IDLE_SECONDS = 60.0     # אחרי כמה שניות בלי הקלדה התו הבא שוב מודיע על השפה (תזכורת)
@@ -33,7 +33,11 @@ def data_dir():
         base = os.path.expanduser("~/Library/Application Support")
     else:
         base = os.path.expanduser("~/.config")
-    return os.path.join(base, "TypeSaver")  # שם ישן בכוונה: כך משתמשים קיימים שומרים את ההגדרות
+    return os.path.join(base, "KeyClarify")
+
+
+OLD_DIR_NAME = "TypeSaver"       # השם הקודם של התוכנה (עד 1.5.0). רק כדי להעביר הגדרות של מי שכבר התקין
+OLD_KEYS = ("license", "accessibility", "first_run")
 
 
 FREE_TEXT = "חינם לכולם ♥"
@@ -44,7 +48,35 @@ VOICES_DIR = os.path.join(DATA_DIR, "voices")
 
 
 BACKUP_FILE = os.path.join(DATA_DIR, "settings.backup.json")
-LOG_FILE = os.path.join(DATA_DIR, "typesaver.log")
+LOG_FILE = os.path.join(DATA_DIR, "keyclarify.log")
+
+
+def migrate_old_data(data=None):
+    """מעביר את תיקיית ההגדרות מהשם הקודם לחדש, פעם אחת. מחזיר True אם הועבר משהו"""
+    data = data or DATA_DIR
+    old = os.path.join(os.path.dirname(data), OLD_DIR_NAME)
+    if not os.path.isdir(old) or os.path.exists(data):
+        return False
+    import glob
+    import shutil
+    try:
+        os.replace(old, data)
+        for f in glob.glob(os.path.join(data, OLD_DIR_NAME.lower() + ".log*")):
+            os.remove(f)  # היומן הישן לא נחוץ
+    except OSError:  # גרסה ישנה עדיין פתוחה ונועלת קבצים: מעתיקים רק את ההגדרות
+        os.makedirs(data, exist_ok=True)
+        for name in ("settings.json", "settings.backup.json"):
+            if os.path.exists(os.path.join(old, name)):
+                shutil.copy2(os.path.join(old, name), os.path.join(data, name))
+    for name in ("settings.json", "settings.backup.json"):  # רישיון, הצהרה ותאריך ניסיון כבר לא בשימוש
+        path = os.path.join(data, name)
+        settings = _read_json(path)
+        if settings:
+            for key in OLD_KEYS:
+                settings.pop(key, None)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(settings, f, ensure_ascii=False)
+    return True
 
 
 def log(message):
