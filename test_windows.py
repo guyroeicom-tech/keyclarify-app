@@ -64,3 +64,12 @@ t.clipboard_restore({})
 assert t.clipboard_text() is None, "empty clipboard stays empty"
 t.clipboard_restore(saved or {})
 print("PASS clipboard")
+
+# התפריט בשפת המערכת: כל השפות עם אותם טקסטים, ושפה לא מוכרת מקבלת אנגלית
+from keyclarify_core import UI_TEXT, ui_text
+for code, texts in UI_TEXT.items():
+    assert texts.keys() == UI_TEXT["en"].keys(), code
+assert ui_text("ru-RU")["exit"] == "Выход" and ui_text("ar_SA") is UI_TEXT["ar"] and ui_text("iw") is UI_TEXT["he"]
+assert ui_text("de-DE") is UI_TEXT["en"] and ui_text(None) is UI_TEXT["en"]
+assert t.T in UI_TEXT.values()
+print("PASS menu language")

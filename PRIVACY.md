@@ -1,7 +1,7 @@
 # מדיניות פרטיות – KeyClarify
 
-**עדכון אחרון:** 25 בדצמבר 2026
-**גרסת תוכנה:** 1.5.2 (בחינם לכולם)
+**עדכון אחרון:** 26 בדצמבר 2026
+**גרסת תוכנה:** 1.6.0 (בחינם לכולם)
 
 ## בקצרה
 **KeyClarify לא אוספת, לא שומרת ולא שולחת את מה שאתה מקליד.** התוכנה לא מתחברת לאינטרנט בכלל, וכל מה שהיא עושה קורה במחשב שלך בלבד.
@@ -34,7 +34,7 @@ KeyClarify בחינם לכל אחד: בלי תקופת ניסיון, בלי רי
 ## 5. אינטרנט וצדדים שלישיים
 התוכנה עצמה **לא שולחת שום מידע** לאינטרנט, לא מכילה פרסומות, לא מכילה כלי מעקב או סטטיסטיקה (אנליטיקס) ולא בודקת עדכונים. אם נוסיף אי פעם תכונה שמתחברת לאינטרנט, נעדכן את המדיניות הזו לפני כן ונבקש את הסכמתך.
 
-**האתר של KeyClarify** (לא התוכנה) מתארח ב-GitHub Pages וטוען גופנים מ-Google Fonts. כמו כל אתר, השרתים שלהם רואים את כתובת ה-IP של הדפדפן שלך כשאתה גולש בו. לנו אין גישה למידע הזה, ובאתר אין עוגיות, אנליטיקס או כלי מעקב.
+**האתר של KeyClarify** (לא התוכנה) מתארח ב-GitHub Pages וטוען גופנים מ-Google Fonts. כמו כל אתר, השרתים שלהם רואים את כתובת ה-IP של הדפדפן שלך כשאתה גולש בו. לנו אין גישה למידע הזה, ובאתר אין עוגיות, אנליטיקס או כלי מעקב. אם בוחרים שפה בתפריט השפות של האתר, הדפדפן זוכר את הבחירה אצלך בלבד (localStorage), והיא לא נשלחת לשום מקום.
 
 ## 6. מחיקת המידע
 כדי להסיר את כל מה שהתוכנה שמרה: סגור את KeyClarify (קליק ימני על האייקון ← יציאה), מחק את התיקייה `%APPDATA%\KeyClarify`. ב-Mac: מחק את `~/Library/Application Support/KeyClarify`.
@@ -52,8 +52,8 @@ KeyClarify בחינם לכל אחד: בלי תקופת ניסיון, בלי רי
 
 # Privacy Policy – KeyClarify
 
-**Last updated:** December 25, 2026
-**Software version:** 1.5.2 (free for everyone)
+**Last updated:** December 26, 2026
+**Software version:** 1.6.0 (free for everyone)
 
 ## In short
 **KeyClarify does not collect, store or send what you type.** The software never connects to the internet. Everything it does happens on your computer only.
@@ -84,7 +84,7 @@ KeyClarify is free for everyone: no trial, no license, no sign-up and no payment
 ## 5. Internet and third parties
 The software itself **sends no data** over the internet. It contains no ads, no tracking or analytics, and does not check for updates. If we ever add an online feature, we will update this policy first and ask for your consent.
 
-**The KeyClarify website** (not the software) is hosted on GitHub Pages and loads fonts from Google Fonts. Like any website, their servers see your browser's IP address when you visit. We have no access to that data, and the site has no cookies, analytics or trackers.
+**The KeyClarify website** (not the software) is hosted on GitHub Pages and loads fonts from Google Fonts. Like any website, their servers see your browser's IP address when you visit. We have no access to that data, and the site has no cookies, analytics or trackers. If you pick a language in the site's language menu, your browser remembers that choice locally (localStorage); it is never sent anywhere.
 
 ## 6. Deleting your data
 Exit KeyClarify (right-click the tray icon → Exit), then delete the `%APPDATA%\KeyClarify` folder. On Mac delete `~/Library/Application Support/KeyClarify`.

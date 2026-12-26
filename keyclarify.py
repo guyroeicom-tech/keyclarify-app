@@ -24,13 +24,15 @@ import win32com.client
 
 # הקוד המשותף ל-Windows ול-Mac: צלילים, אייקון, הגדרות
 from keyclarify_core import (ANNOUNCE_IDLE_SECONDS, BADGE_SECONDS, DATA_DIR, DOUBLE_SHIFT_SECONDS, FORGET_SECONDS,
-                            FREE_TEXT, TYPING_PAUSE_SECONDS, SPOKEN_NAMES, VERSION, VOICES_DIR, WINDOW_SETTLE_SECONDS,
-                            install_crash_logging, load_settings, log, make_icon, make_lang_icon, tone_for)
+                            TYPING_PAUSE_SECONDS, SPOKEN_NAMES, VERSION, VOICES_DIR, WINDOW_SETTLE_SECONDS,
+                            install_crash_logging, load_settings, log, make_icon, make_lang_icon, tone_for, ui_text)
 from keyclarify_core import save_settings as core_save_settings
 from keyclarify_core import OLD_DIR_NAME, migrate_old_data
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+_UI_LANGS = {0x0D: "he", 0x09: "en", 0x01: "ar", 0x19: "ru", 0x0A: "es"}  # שפת Windows (primary LANGID) -> קוד
+T = ui_text(_UI_LANGS.get(kernel32.GetUserDefaultUILanguage() & 0x3FF))  # התפריט בשפת Windows
 
 WH_KEYBOARD_LL, WH_MOUSE_LL = 13, 14
 WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP = 0x0100, 0x0101, 0x0104, 0x0105
@@ -784,7 +786,7 @@ def update_icon(icon):
         icon.icon = make_lang_icon(iso_of(shown_lang), enabled)  # האייקון מראה את השפה הנוכחית
     else:
         icon.icon = make_icon(enabled)
-    icon.title = "KeyClarify: פועל" if enabled else "KeyClarify: כבוי"
+    icon.title = "KeyClarify: " + (T["on"] if enabled else T["off"])
     try:
         icon.update_menu()
     except Exception:
@@ -851,24 +853,24 @@ def main():
         f"voices={sorted(k for k, v in voice_files.items() if v)}")
     threading.Thread(target=hooks_thread, daemon=True).start()
     menu = pystray.Menu(
-        pystray.MenuItem(FREE_TEXT, None, enabled=False),
+        pystray.MenuItem(T["free"], None, enabled=False),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("פועל", toggle, checked=lambda item: enabled, default=True),
+        pystray.MenuItem(T["on"], toggle, checked=lambda item: enabled, default=True),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("צפצוף", set_mode("sound"), checked=lambda item: mode == "sound", radio=True),
-        pystray.MenuItem("להגיד את שם השפה", set_mode("speech"), checked=lambda item: mode == "speech", radio=True),
+        pystray.MenuItem(T["beep"], set_mode("sound"), checked=lambda item: mode == "sound", radio=True),
+        pystray.MenuItem(T["speak"], set_mode("speech"), checked=lambda item: mode == "speech", radio=True),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("תיקון גיבריש (Shift פעמיים)", toggle_fix, checked=lambda item: fix_enabled),
-        pystray.MenuItem("התראה חזותית (אייקון מוגדל בהחלפת שפה)", toggle_visual,
+        pystray.MenuItem(T["fix"], toggle_fix, checked=lambda item: fix_enabled),
+        pystray.MenuItem(T["visual"], toggle_visual,
                          checked=lambda item: visual_enabled),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(f"KeyClarify {VERSION}  © 2026", None, enabled=False),
-        pystray.MenuItem("יציאה", quit_app),
+        pystray.MenuItem(T["exit"], quit_app),
     )
     # אם האייקון נעלם בגלל תקלה (למשל אחרי יציאה ממצב שינה) - מחזירים אותו. רק "יציאה" מהתפריט סוגרת באמת.
     restarts = 0
     while not user_exit:
-        tray_icon = pystray.Icon("KeyClarify", make_icon(True), "KeyClarify: פועל", menu)
+        tray_icon = pystray.Icon("KeyClarify", make_icon(True), "KeyClarify: " + T["on"], menu)
         update_icon(tray_icon)
         tray_icon.run(setup=lambda icon: setattr(icon, "visible", True))
         if user_exit:

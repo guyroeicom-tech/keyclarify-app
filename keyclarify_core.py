@@ -8,7 +8,7 @@ import zlib
 
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = "1.5.2"
+VERSION = "1.6.0"
 
 # ---------- הגדרות התנהגות ----------
 ANNOUNCE_IDLE_SECONDS = 60.0     # אחרי כמה שניות בלי הקלדה התו הבא שוב מודיע על השפה (תזכורת)
@@ -40,7 +40,57 @@ OLD_DIR_NAME = "TypeSaver"       # השם הקודם של התוכנה (עד 1.5
 OLD_KEYS = ("license", "accessibility", "first_run")
 
 
-FREE_TEXT = "חינם לכולם ♥"
+# טקסטים בתפריט, בשפת מערכת ההפעלה. שפה שלא ברשימה מקבלת אנגלית
+UI_TEXT = {
+    "he": {"free": "חינם לכולם ♥", "on": "פועל", "off": "כבוי", "beep": "צפצוף", "speak": "להגיד את שם השפה",
+           "fix": "תיקון גיבריש (Shift פעמיים)", "visual": "התראה חזותית (אייקון מוגדל בהחלפת שפה)",
+           "perms": "הרשאות מערכת…", "exit": "יציאה",
+           "perm_help": "כדי ש-KeyClarify יעבוד צריך לאשר לו שתי הרשאות:\n\n"
+                        "הגדרות המערכת ← פרטיות ואבטחה ←\n"
+                        "1. ניטור קלט (Input Monitoring) - להפעיל את KeyClarify\n"
+                        "2. נגישות (Accessibility) - להפעיל את KeyClarify\n\n"
+                        "אחרי האישור צריך לסגור ולפתוח מחדש את KeyClarify."},
+    "en": {"free": "Free for everyone ♥", "on": "On", "off": "Off", "beep": "Beep", "speak": "Say the language name",
+           "fix": "Gibberish fix (Shift twice)", "visual": "Visual alert (large icon on language switch)",
+           "perms": "System permissions…", "exit": "Exit",
+           "perm_help": "KeyClarify needs two permissions to work:\n\n"
+                        "System Settings → Privacy & Security →\n"
+                        "1. Input Monitoring - turn on KeyClarify\n"
+                        "2. Accessibility - turn on KeyClarify\n\n"
+                        "After allowing them, quit and reopen KeyClarify."},
+    "ar": {"free": "مجاني للجميع ♥", "on": "يعمل", "off": "متوقف", "beep": "صفّارة", "speak": "قول اسم اللغة",
+           "fix": "تصليح النص (Shift مرتين)", "visual": "تنبيه مرئي (رمز كبير عند تغيير اللغة)",
+           "perms": "صلاحيات النظام…", "exit": "خروج",
+           "perm_help": "يحتاج KeyClarify إلى صلاحيتين ليعمل:\n\n"
+                        "إعدادات النظام ← الخصوصية والأمان ←\n"
+                        "1. مراقبة الإدخال (Input Monitoring) - فعّل KeyClarify\n"
+                        "2. إمكانية الوصول (Accessibility) - فعّل KeyClarify\n\n"
+                        "بعد السماح، أغلق KeyClarify وافتحه من جديد."},
+    "ru": {"free": "Бесплатно для всех ♥", "on": "Включено", "off": "Выключено", "beep": "Сигнал",
+           "speak": "Называть язык голосом", "fix": "Исправление раскладки (Shift дважды)",
+           "visual": "Визуальное оповещение (крупный значок при смене языка)",
+           "perms": "Системные разрешения…", "exit": "Выход",
+           "perm_help": "Для работы KeyClarify нужны два разрешения:\n\n"
+                        "Системные настройки → Конфиденциальность и безопасность →\n"
+                        "1. Мониторинг ввода (Input Monitoring) - включите KeyClarify\n"
+                        "2. Универсальный доступ (Accessibility) - включите KeyClarify\n\n"
+                        "После этого закройте и снова откройте KeyClarify."},
+    "es": {"free": "Gratis para todos ♥", "on": "Activado", "off": "Desactivado", "beep": "Pitido",
+           "speak": "Decir el nombre del idioma", "fix": "Corrección de texto (Shift dos veces)",
+           "visual": "Aviso visual (icono grande al cambiar de idioma)",
+           "perms": "Permisos del sistema…", "exit": "Salir",
+           "perm_help": "KeyClarify necesita dos permisos para funcionar:\n\n"
+                        "Ajustes del Sistema → Privacidad y seguridad →\n"
+                        "1. Monitorización de entrada (Input Monitoring) - activa KeyClarify\n"
+                        "2. Accesibilidad (Accessibility) - activa KeyClarify\n\n"
+                        "Después, cierra y vuelve a abrir KeyClarify."},
+}
+
+
+def ui_text(lang_code):
+    """הטקסטים לתפריט לפי קוד שפת המערכת (he, en-US, ar_SA...). iw הוא הקוד הישן של עברית"""
+    code = (lang_code or "").replace("_", "-").split("-")[0].lower()
+    return UI_TEXT.get("he" if code == "iw" else code, UI_TEXT["en"])
 
 DATA_DIR = data_dir()
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")

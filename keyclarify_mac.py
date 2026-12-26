@@ -29,8 +29,8 @@ from Foundation import NSData, NSDictionary, NSMakeRect
 from PyObjCTools import AppHelper
 
 from keyclarify_core import (ANNOUNCE_IDLE_SECONDS, BADGE_SECONDS, DATA_DIR, DOUBLE_SHIFT_SECONDS, FORGET_SECONDS,
-                            FREE_TEXT, TYPING_PAUSE_SECONDS, SPOKEN_NAMES, VERSION, VOICES_DIR, WINDOW_SETTLE_SECONDS,
-                            install_crash_logging, load_settings, log, make_badge, make_icon, make_lang_icon, tone_for)
+                            TYPING_PAUSE_SECONDS, SPOKEN_NAMES, VERSION, VOICES_DIR, WINDOW_SETTLE_SECONDS,
+                            install_crash_logging, load_settings, log, make_badge, make_icon, make_lang_icon, tone_for, ui_text)
 from keyclarify_core import save_settings as core_save_settings
 from keyclarify_core import OLD_DIR_NAME, migrate_old_data
 
@@ -559,11 +559,7 @@ def open_permissions(icon=None, item=None):
                     "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"])
 
 
-PERMISSION_HELP = ("כדי ש-KeyClarify יעבוד צריך לאשר לו שתי הרשאות:\n\n"
-                   "הגדרות המערכת ← פרטיות ואבטחה ←\n"
-                   "1. ניטור קלט (Input Monitoring) - להפעיל את KeyClarify\n"
-                   "2. נגישות (Accessibility) - להפעיל את KeyClarify\n\n"
-                   "אחרי האישור צריך לסגור ולפתוח מחדש את KeyClarify.")
+T = ui_text(str(NSLocale.preferredLanguages()[0]) if NSLocale.preferredLanguages() else "en")  # התפריט בשפת ה-Mac
 
 
 # ---------- תחזוקה כל דקה ----------
@@ -678,7 +674,7 @@ def update_icon(icon):
         icon.icon = make_lang_icon(shown_iso, enabled)  # האייקון מראה את השפה הנוכחית
     else:
         icon.icon = make_icon(enabled)
-    icon.title = "KeyClarify: פועל" if enabled else "KeyClarify: כבוי"
+    icon.title = "KeyClarify: " + (T["on"] if enabled else T["off"])
     try:
         icon.update_menu()
     except Exception:
@@ -725,7 +721,7 @@ def on_start(icon):
     threading.Thread(target=prepare_voices, daemon=True).start()
     AppHelper.callAfter(poll_language)
     if not tap:
-        message(PERMISSION_HELP)
+        message(T["perm_help"])
 
 
 def main():
@@ -746,20 +742,20 @@ def main():
         f"tap={bool(tap)} keyboards={[s['iso'] for s in sources]}")
     threading.Thread(target=every_minute, daemon=True).start()
     menu = pystray.Menu(
-        pystray.MenuItem(FREE_TEXT, None, enabled=False),
+        pystray.MenuItem(T["free"], None, enabled=False),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("פועל", toggle, checked=lambda item: enabled, default=True),
+        pystray.MenuItem(T["on"], toggle, checked=lambda item: enabled, default=True),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("צפצוף", set_mode("sound"), checked=lambda item: mode == "sound", radio=True),
-        pystray.MenuItem("להגיד את שם השפה", set_mode("speech"), checked=lambda item: mode == "speech", radio=True),
+        pystray.MenuItem(T["beep"], set_mode("sound"), checked=lambda item: mode == "sound", radio=True),
+        pystray.MenuItem(T["speak"], set_mode("speech"), checked=lambda item: mode == "speech", radio=True),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("תיקון גיבריש (Shift פעמיים)", toggle_fix, checked=lambda item: fix_enabled),
-        pystray.MenuItem("התראה חזותית (אייקון מוגדל בהחלפת שפה)", toggle_visual,
+        pystray.MenuItem(T["fix"], toggle_fix, checked=lambda item: fix_enabled),
+        pystray.MenuItem(T["visual"], toggle_visual,
                          checked=lambda item: visual_enabled),
-        pystray.MenuItem("הרשאות מערכת…", open_permissions, visible=lambda item: not tap),
+        pystray.MenuItem(T["perms"], open_permissions, visible=lambda item: not tap),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(f"KeyClarify {VERSION}  © 2026", None, enabled=False),
-        pystray.MenuItem("יציאה", lambda icon, item: (log("exit: user chose Exit"), icon.stop())),
+        pystray.MenuItem(T["exit"], lambda icon, item: (log("exit: user chose Exit"), icon.stop())),
     )
     tray_icon = pystray.Icon("KeyClarify", make_icon(True), "KeyClarify", menu)
     update_icon(tray_icon)
